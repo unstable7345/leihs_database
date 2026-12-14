@@ -3519,6 +3519,7 @@ CREATE TABLE public.reservations (
     start_time time without time zone,
     end_time time without time zone,
     returned_at timestamp without time zone,
+    guest_emails text[] DEFAULT '{}'::text[] NOT NULL,
     CONSTRAINT check_allowed_statuses CHECK ((status = ANY (ARRAY['draft'::text, 'unsubmitted'::text, 'submitted'::text, 'canceled'::text, 'rejected'::text, 'approved'::text, 'signed'::text, 'closed'::text]))),
     CONSTRAINT check_model_id_or_option_id_on_reservations CHECK (((model_id IS NOT NULL) OR (option_id IS NOT NULL))),
     CONSTRAINT check_non_null_end_date CHECK ((((status = 'draft'::text) AND ((end_date IS NULL) OR (end_date IS NOT NULL))) OR (end_date IS NOT NULL))),
@@ -7336,6 +7337,7 @@ ALTER TABLE ONLY public.tags
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('92'),
 ('91'),
 ('90'),
 ('9'),
