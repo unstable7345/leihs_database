@@ -3583,6 +3583,7 @@ CREATE TABLE public.settings (
     home_page_image_url character varying(2000),
     logo_light text,
     logo_dark text,
+    usage_rules text,
     CONSTRAINT id_is_zero CHECK ((id = 0)),
     CONSTRAINT logo_dark_max_size CHECK ((octet_length(logo_dark) <= 1572864)),
     CONSTRAINT logo_light_max_size CHECK ((octet_length(logo_light) <= 1572864)),
@@ -3705,6 +3706,18 @@ SELECT
     NULL::uuid[] AS reservation_ids,
     NULL::text[] AS reservation_states,
     NULL::text AS origin_table;
+
+
+--
+-- Name: usage_rules_acceptances; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.usage_rules_acceptances (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    user_id uuid NOT NULL,
+    rules text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
 
 
 --
@@ -4430,6 +4443,14 @@ ALTER TABLE ONLY public.tags
 
 
 --
+-- Name: usage_rules_acceptances usage_rules_acceptances_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usage_rules_acceptances
+    ADD CONSTRAINT usage_rules_acceptances_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: user_password_resets user_password_resets_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -4613,6 +4634,13 @@ CREATE UNIQUE INDEX idx_procurement_category_viewers_uc ON public.procurement_ca
 --
 
 CREATE UNIQUE INDEX idx_procurement_group_inspectors_uc ON public.procurement_category_inspectors USING btree (user_id, category_id);
+
+
+--
+-- Name: idx_usage_rules_acceptances_user_rules; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX idx_usage_rules_acceptances_user_rules ON public.usage_rules_acceptances USING btree (user_id, md5(rules));
 
 
 --
@@ -7333,12 +7361,21 @@ ALTER TABLE ONLY public.tags
 
 
 --
+-- Name: usage_rules_acceptances usage_rules_acceptances_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usage_rules_acceptances
+    ADD CONSTRAINT usage_rules_acceptances_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
 -- PostgreSQL database dump complete
 --
 
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('93'),
 ('92'),
 ('91'),
 ('90'),
